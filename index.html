@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة البيانات الأكاديمية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .login-container {
+            max-width: 450px;
+            margin: 50px auto;
+            padding: 40px;
+        }
+        
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .login-box h2 {
+            color: #667eea;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            left: 15px;
+            top: 40px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #667eea;
+            font-size: 14px;
+        }
+        
+        .password-toggle:hover {
+            color: #764ba2;
+        }
+        
+        .users-list {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .users-list h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .users-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 12px;
+        }
+        
+        .user-item {
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: #000;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .admin-content, .member-content {
+            padding: 30px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-card h3 {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: right;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .action-buttons .btn {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .user-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-info span {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .github-status {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .github-status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .github-status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .sync-section {
+            background: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .sync-section h4 {
+            color: #0066cc;
+            margin-bottom: 10px;
+        }
+
+        .file-upload {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            margin: 20px 0;
+            background: #f8f9fa;
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        .file-upload label {
+            cursor: pointer;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .instructions {
+            background: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+
+        .instructions h4 {
+            color: #0066cc;
+            margin-bottom: 10px;
+        }
+
+        .instructions ol {
+            margin-right: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <div style="text-align: center; margin-bottom: 25px;">
+                <h1 style="color: #667eea; font-size: 24px; margin-bottom: 10px; font-weight: bold;">
+                    الكلية التقنية الهندسية الموصل
+                </h1>
+                <h3 style="color: #764ba2; font-size: 18px; margin-bottom: 8px;">
+                    شعبة ضمان الجودة والأداء
+                </h3>
+                <h4 style="color: #555; font-size: 16px; margin-bottom: 20px;">
+                    وحدة تقييم الأداء
+                </h4>
+                <div style="width: 60px; height: 3px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin: 15px auto;"></div>
+            </div>
+            
+            <div id="githubStatus" class="github-status">
+                🔄 جاري الاتصال بـ GitHub...
+            </div>
+            
+            <h2 style="font-size: 20px;">🔐 تسجيل الدخول</h2>
+            <div class="form-group">
+                <label>اسم المستخدم</label>
+                <input type="text" id="loginUsername" placeholder="أدخل اسم المستخدم">
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور">
+                <button type="button" class="password-toggle" onclick="togglePassword()">👁️</button>
+            </div>
+            <div class="form-group">
+                <label>نوع المستخدم</label>
+                <select id="loginUserType">
+                    <option value="member">عضو ارتباط</option>
+                    <option value="admin">مسؤول</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="login()">دخول</button>
+            <div id="loginError" class="error-message hidden" style="margin-top: 15px;"></div>
+            
+            <div class="users-list">
+                <h4>🔑 بيانات المستخدمين للتجربة</h4>
+                <div class="users-grid">
+                    <div class="user-item"><strong>المسؤول:</strong> admin / admin123</div>
+                    <div class="user-item"><strong>الأعضاء:</strong> member1 إلى member10 / member123</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminPage" class="container hidden">
+        <div class="header">
+            <h1>📊 لوحة تحكم المسؤول</h1>
+            <p>الكلية التقنية الهندسية الموصل - شعبة ضمان الجودة والأداء</p>
+        </div>
+        
+        <div class="admin-content">
+            <div class="user-info">
+                <span id="adminWelcome">مرحباً: المسؤول</span>
+                <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
+            </div>
+
+            <div class="sync-section">
+                <h4>🔄 مزامنة البيانات مع GitHub</h4>
+                <div class="controls">
+                    <button class="btn btn-success" onclick="syncWithGitHub()">🔄 مزامنة البيانات</button>
+                    <button class="btn btn-info" onclick="loadFromGitHub()">📥 تحميل من GitHub</button>
+                    <button class="btn btn-warning" onclick="pushToGitHub()">📤 رفع إلى GitHub</button>
+                </div>
+                <div id="syncStatus"></div>
+            </div>
+
+            <div class="instructions">
+                <h4>📋 تعليمات تجميع البيانات:</h4>
+                <ol>
+                    <li>استخدم زر "مزامنة البيانات" لتحميل أحدث البيانات من GitHub</li>
+                    <li>الأعضاء يدخلون البيانات ويقومون برفعها إلى GitHub</li>
+                    <li>استخدم "تصدير Excel" لإنشاء ملف موحد بجميع البيانات</li>
+                </ol>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <h3 id="totalRecords">0</h3>
+                    <p>إجمالي السجلات</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="todayRecords">0</h3>
+                    <p>السجلات اليوم</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="activeMembers">0</h3>
+                    <p>الأعضاء النشطين</p>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <input type="text" id="searchInput" class="search-box" placeholder="ابحث بالاسم أو الإيميل...">
+                <button class="btn btn-primary" onclick="searchData()">🔍 بحث</button>
+                <button class="btn btn-success" onclick="exportToExcel()">📥 تصدير Excel</button>
+                <button class="btn btn-info" onclick="createTemplate()">📤 إنشاء قالب Excel</button>
+                <button class="btn btn-warning" onclick="importMemberData()">📁 استيراد بيانات الأعضاء</button>
+                <button class="btn btn-danger" onclick="deleteAllData()">🗑️ حذف الكل</button>
+            </div>
+
+            <div class="file-upload hidden" id="fileUploadSection">
+                <label for="memberFiles">📁 اختر ملفات Excel للأعضاء:</label>
+                <input type="file" id="memberFiles" accept=".xlsx,.xls,.csv" multiple>
+                <p>يمكنك اختيار أكثر من ملف مرة واحدة</p>
+                <button class="btn btn-success" onclick="processUploadedFiles()" style="margin-top: 10px;">معالجة الملفات</button>
+            </div>
+            
+            <div id="loadingDiv" class="loading hidden">
+                <div class="spinner"></div>
+                <p>جاري تحميل البيانات...</p>
+            </div>
+            
+            <div id="dataTable"></div>
+        </div>
+    </div>
+
+    <div id="memberPage" class="container hidden">
+        <div class="header">
+            <h1>📝 إدخال البيانات الأكاديمية</h1>
+            <p>الكلية التقنية الهندسية الموصل - وحدة تقييم الأداء</p>
+        </div>
+        
+        <div class="member-content">
+            <div class="user-info">
+                <span id="memberName">مرحباً: عضو الارتباط</span>
+                <button class="btn btn-secondary" onclick="logout()">تسجيل الخروج</button>
+            </div>
+
+            <div class="sync-section">
+                <h4>🔄 مزامنة البيانات مع GitHub</h4>
+                <div class="controls">
+                    <button class="btn btn-success" onclick="syncWithGitHub()">🔄 مزامنة البيانات</button>
+                    <button class="btn btn-warning" onclick="pushToGitHub()">📤 رفع بياناتي إلى GitHub</button>
+                </div>
+                <div id="memberSyncStatus"></div>
+            </div>
+
+            <div class="instructions">
+                <h4>💡 تعليمات هامة:</h4>
+                <ol>
+                    <li>أدخل البيانات واضغط على "✅ حفظ البيانات محلياً"</li>
+                    <li>اضغط على "📤 رفع بياناتي إلى GitHub" لمشاركة البيانات مع المسؤول</li>
+                    <li>استخدم "🔄 مزامنة البيانات" لتحميل أحدث البيانات من الأعضاء الآخرين</li>
+                </ol>
+            </div>
+            
+            <div id="successMsg" class="success-message hidden"></div>
+            <div id="errorMsg" class="error-message hidden"></div>
+            
+            <div class="form-container">
+                <form id="dataForm" onsubmit="return false;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>الاسم الرباعي <span style="color: red;">*</span></label>
+                            <input type="text" id="fullName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>الكلية <span style="color: red;">*</span></label>
+                            <input type="text" id="college" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>القسم <span style="color: red;">*</span></label>
+                            <input type="text" id="department" required>
+                        </div>
+                        <div class="form-group">
+                            <label>الشهادة <span style="color: red;">*</span></label>
+                            <select id="certificate" required>
+                                <option value="">اختر الشهادة</option>
+                                <option value="دكتوراه">دكتوراه</option>
+                                <option value="ماجستير">ماجستير</option>
+                                <option value="دبلوم عالي">دبلوم عالي</option>
+                                <option value="بكالوريوس">بكالوريوس</option>
+                                <option value="دبلوم">دبلوم</option>
+                                <option value="إعدادية">إعدادية</option>
+                                <option value="متوسطة">متوسطة</option>
+                                <option value="ابتدائية">ابتدائية</option>
+                                <option value="يقرأ ويكتب">يقرأ ويكتب</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>اللقب العلمي</label>
+                            <select id="academicTitle">
+                                <option value="">اختياري</option>
+                                <option value="أستاذ">أستاذ</option>
+                                <option value="أستاذ مساعد">أستاذ مساعد</option>
+                                <option value="مدرس">مدرس</option>
+                                <option value="مدرس مساعد">مدرس مساعد</option>
+                                <option value="لا يوجد">لا يوجد</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>التخصص العام <span style="color: red;">*</span></label>
+                            <input type="text" id="generalSpecialty" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>درجة التقييم <span style="color: red;">*</span></label>
+                            <select id="rating" required>
+                                <option value="">اختر الدرجة</option>
+                                <option value="100">100</option>
+                                <option value="99">99</option>
+                                <option value="98">98</option>
+                                <option value="97">97</option>
+                                <option value="96">96</option>
+                                <option value="95">95</option>
+                                <option value="94">94</option>
+                                <option value="93">93</option>
+                                <option value="92">92</option>
+                                <option value="91">91</option>
+                                <option value="90">90</option>
+                                <option value="89">89</option>
+                                <option value="88">88</option>
+                                <option value="87">87</option>
+                                <option value="86">86</option>
+                                <option value="85">85</option>
+                                <option value="84">84</option>
+                                <option value="83">83</option>
+                                <option value="82">82</option>
+                                <option value="81">81</option>
+                                <option value="80">80</option>
+                                <option value="79">79</option>
+                                <option value="78">78</option>
+                                <option value="77">77</option>
+                                <option value="76">76</option>
+                                <option value="75">75</option>
+                                <option value="74">74</option>
+                                <option value="73">73</option>
+                                <option value="72">72</option>
+                                <option value="71">71</option>
+                                <option value="70">70</option>
+                                <option value="69">69</option>
+                                <option value="68">68</option>
+                                <option value="67">67</option>
+                                <option value="66">66</option>
+                                <option value="65">65</option>
+                                <option value="64">64</option>
+                                <option value="63">63</option>
+                                <option value="62">62</option>
+                                <option value="61">61</option>
+                                <option value="60">60</option>
+                                <option value="59">59</option>
+                                <option value="58">58</option>
+                                <option value="57">57</option>
+                                <option value="56">56</option>
+                                <option value="55">55</option>
+                                <option value="54">54</option>
+                                <option value="53">53</option>
+                                <option value="52">52</option>
+                                <option value="51">51</option>
+                                <option value="50">50</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>الإيميل <span style="color: red;">*</span></label>
+                            <input type="email" id="email" required>
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="btn btn-primary" onclick="submitData()" id="submitBtn">
+                        ✅ حفظ البيانات محلياً
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="clearForm()" style="margin-top: 10px;">
+                        🗑️ مسح النموذج
+                    </button>
+                    <button type="button" class="btn btn-info" onclick="exportMyData()" style="margin-top: 10px;">
+                        📤 تصدير بياناتي
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- مكتبة لمعالجة ملفات Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <script>
+        // إعدادات GitHub Gist
+        const GIST_ID = 'YOUR_GIST_ID_HERE'; // استبدل بمعرف الـ Gist الخاص بك
+        const GITHUB_TOKEN = 'YOUR_GITHUB_TOKEN_HERE'; // استبدل بــ GitHub Token الخاص بك
+        
+        // وظيفة عرض/إخفاء كلمة المرور
+        function togglePassword() {
+            var passwordInput = document.getElementById('loginPassword');
+            var toggleButton = document.querySelector('.password-toggle');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleButton.textContent = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                toggleButton.textContent = '👁️';
+            }
+        }
+
+        var currentUser = null;
+        var academicData = [];
+        var isGitHubConnected = false;
+        
+        var users = {
+            'admin': { username: 'admin', password: 'admin123', type: 'admin', name: 'المسؤول' },
+            'member1': { username: 'member1', password: 'member123', type: 'member', name: 'عضو الارتباط 1' },
+            'member2': { username: 'member2', password: 'member123', type: 'member', name: 'عضو الارتباط 2' },
+            'member3': { username: 'member3', password: 'member123', type: 'member', name: 'عضو الارتباط 3' },
+            'member4': { username: 'member4', password: 'member123', type: 'member', name: 'عضو الارتباط 4' },
+            'member5': { username: 'member5', password: 'member123', type: 'member', name: 'عضو الارتباط 5' },
+            'member6': { username: 'member6', password: 'member123', type: 'member', name: 'عضو الارتباط 6' },
+            'member7': { username: 'member7', password: 'member123', type: 'member', name: 'عضو الارتباط 7' },
+            'member8': { username: 'member8', password: 'member123', type: 'member', name: 'عضو الارتباط 8' },
+            'member9': { username: 'member9', password: 'member123', type: 'member', name: 'عضو الارتباط 9' },
+            'member10': { username: 'member10', password: 'member123', type: 'member', name: 'عضو الارتباط 10' }
+        };
+
+        // التحقق من اتصال GitHub
+        async function checkGitHubConnection() {
+            if (!GIST_ID || GIST_ID === 'YOUR_GIST_ID_HERE') {
+                updateGitHubStatus('error', '⚠️ يرجى إعداد معرف Gist أولاً');
+                return false;
+            }
+            
+            try {
+                const response = await fetch(`https://api.github.com/gists/${GIST_ID}`);
+                if (response.ok) {
+                    updateGitHubStatus('connected', '✅ متصل بـ GitHub - جاهز للمزامنة');
+                    isGitHubConnected = true;
+                    return true;
+                } else {
+                    updateGitHubStatus('error', '❌ لا يمكن الوصول إلى Gist - تحقق من المعرف');
+                    return false;
+                }
+            } catch (error) {
+                updateGitHubStatus('error', '❌ خطأ في الاتصال بـ GitHub');
+                return false;
+            }
+        }
+
+        function updateGitHubStatus(status, message) {
+            var statusDiv = document.getElementById('githubStatus');
+            if (statusDiv) {
+                statusDiv.className = 'github-status ' + status;
+                statusDiv.textContent = message;
+            }
+        }
+
+        // رفع البيانات إلى GitHub
+        async function pushToGitHub() {
+            if (!isGitHubConnected) {
+                alert('⚠️ يرجى التحقق من اتصال GitHub أولاً');
+                return;
+            }
+
+            showSyncStatus('⏳ جاري رفع البيانات إلى GitHub...', 'info');
+            
+            try {
+                loadDataFromLocalStorage();
+                
+                const response = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Authorization': `token ${GITHUB_TOKEN}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        files: {
+                            'academic_data.json': {
+                                content: JSON.stringify(academicData, null, 2)
+                            }
+                        }
+                    })
+                });
+
+                if (response.ok) {
+                    showSyncStatus('✅ تم رفع البيانات إلى GitHub بنجاح', 'success');
+                } else {
+                    throw new Error('فشل في رفع البيانات');
+                }
+            } catch (error) {
+                console.error('Error pushing to GitHub:', error);
+                showSyncStatus('❌ فشل في رفع البيانات إلى GitHub', 'error');
+            }
+        }
+
+        // تحميل البيانات من GitHub
+        async function loadFromGitHub() {
+            if (!isGitHubConnected) {
+                alert('⚠️ يرجى التحقق من اتصال GitHub أولاً');
+                return;
+            }
+
+            showSyncStatus('⏳ جاري تحميل البيانات من GitHub...', 'info');
+            
+            try {
+                const response = await fetch(`https://api.github.com/gists/${GIST_ID}`);
+                if (response.ok) {
+                    const gistData = await response.json();
+                    const content = gistData.files['academic_data.json'].content;
+                    
+                    if (content) {
+                        academicData = JSON.parse(content);
+                        localStorage.setItem('academicData', JSON.stringify(academicData));
+                        displayData();
+                        updateStats();
+                        showSyncStatus('✅ تم تحميل البيانات من GitHub بنجاح', 'success');
+                    } else {
+                        showSyncStatus('⚠️ لا توجد بيانات على GitHub', 'warning');
+                    }
+                } else {
+                    throw new Error('فشل في تحميل البيانات');
+                }
+            } catch (error) {
+                console.error('Error loading from GitHub:', error);
+                showSyncStatus('❌ فشل في تحميل البيانات من GitHub', 'error');
+            }
+        }
+
+        // مزامنة البيانات مع GitHub
+        async function syncWithGitHub() {
+            await loadFromGitHub();
+        }
+
+        function showSyncStatus(message, type) {
+            var statusDiv = document.getElementById('syncStatus') || document.getElementById('memberSyncStatus');
+            if (statusDiv) {
+                statusDiv.innerHTML = `<div class="${type === 'success' ? 'success-message' : type === 'error' ? 'error-message' : 'instructions'}" style="margin: 10px 0;">${message}</div>`;
+                setTimeout(() => {
+                    statusDiv.innerHTML = '';
+                }, 5000);
+            }
+        }
+        
+        // تحميل البيانات من localStorage
+        function loadDataFromLocalStorage() {
+            try {
+                var data = localStorage.getItem('academicData');
+                if (data) {
+                    academicData = JSON.parse(data);
+                } else {
+                    academicData = [];
+                }
+            } catch (e) {
+                academicData = [];
+                console.error('خطأ في تحميل البيانات المحلية:', e);
+            }
+        }
+
+        function showLoading(show) {
+            var loadingDiv = document.getElementById('loadingDiv');
+            if (loadingDiv) {
+                if (show) {
+                    loadingDiv.classList.remove('hidden');
+                } else {
+                    loadingDiv.classList.add('hidden');
+                }
+            }
+        }
+
+        function login() {
+            var username = document.getElementById('loginUsername').value;
+            var password = document.getElementById('loginPassword').value;
+            var userType = document.getElementById('loginUserType').value;
+            
+            var user = users[username];
+            if (user && user.password === password && user.type === userType) {
+                currentUser = user;
+                showPage(userType);
+                document.getElementById('loginError').classList.add('hidden');
+            } else {
+                document.getElementById('loginError').textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة';
+                document.getElementById('loginError').classList.remove('hidden');
+            }
+        }
+        
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginPassword').type = 'password';
+            document.querySelector('.password-toggle').textContent = '👁️';
+            showPage('login');
+        }
+        
+        function showPage(type) {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('adminPage').classList.add('hidden');
+            document.getElementById('memberPage').classList.add('hidden');
+            
+            if (type === 'admin') {
+                document.getElementById('adminPage').classList.remove('hidden');
+                if (currentUser) {
+                    document.getElementById('adminWelcome').textContent = 'مرحباً: ' + currentUser.name;
+                }
+                loadDataFromLocalStorage();
+                displayData();
+                updateStats();
+            } else if (type === 'member') {
+                document.getElementById('memberPage').classList.remove('hidden');
+                if (currentUser) {
+                    document.getElementById('memberName').textContent = 'مرحباً: ' + currentUser.name;
+                }
+            } else {
+                document.getElementById('loginPage').classList.remove('hidden');
+            }
+        }
+        
+        function submitData() {
+            var fullName = document.getElementById('fullName').value.trim();
+            var college = document.getElementById('college').value.trim();
+            var department = document.getElementById('department').value.trim();
+            var certificate = document.getElementById('certificate').value;
+            var academicTitle = document.getElementById('academicTitle').value || 'لا يوجد';
+            var generalSpecialty = document.getElementById('generalSpecialty').value.trim();
+            var rating = document.getElementById('rating').value;
+            var email = document.getElementById('email').value.trim();
+            
+            // التحقق من الحقول المطلوبة
+            if (!fullName || !college || !department || !certificate || !generalSpecialty || !rating || !email) {
+                showErrorMessage('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            // التحقق من صحة الإيميل
+            if (!validateEmail(email)) {
+                showErrorMessage('يرجى إدخال بريد إلكتروني صحيح');
+                return;
+            }
+            
+            var newRecord = {
+                id: Date.now(),
+                fullName: fullName,
+                college: college,
+                department: department,
+                certificate: certificate,
+                academicTitle: academicTitle,
+                generalSpecialty: generalSpecialty,
+                rating: rating,
+                email: email,
+                submittedBy: currentUser ? currentUser.name : 'غير معروف',
+                submittedByUsername: currentUser ? currentUser.username : 'unknown',
+                submittedAt: new Date().toISOString()
+            };
+            
+            // تعطيل زر الحفظ أثناء التحميل
+            var submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ جاري الحفظ...';
+            
+            // حفظ البيانات في localStorage
+            setTimeout(function() {
+                saveToLocalStorage(newRecord);
+                submitBtn.disabled = false;
+                submitBtn.textContent = '✅ حفظ البيانات محلياً';
+            }, 500);
+        }
+
+        function validateEmail(email) {
+            var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function saveToLocalStorage(record) {
+            try {
+                loadDataFromLocalStorage();
+                academicData.push(record);
+                localStorage.setItem('academicData', JSON.stringify(academicData));
+                showSuccessMessage('✅ تم حفظ البيانات بنجاح في النظام المحلي');
+                document.getElementById('dataForm').reset();
+            } catch (e) {
+                showErrorMessage('❌ حدث خطأ في حفظ البيانات: ' + e.message);
+            }
+        }
+
+        function showSuccessMessage(message) {
+            var successMsg = document.getElementById('successMsg');
+            var errorMsg = document.getElementById('errorMsg');
+            successMsg.textContent = message;
+            successMsg.classList.remove('hidden');
+            errorMsg.classList.add('hidden');
+            setTimeout(function() {
+                successMsg.classList.add('hidden');
+            }, 5000);
+        }
+
+        function showErrorMessage(message) {
+            var successMsg = document.getElementById('successMsg');
+            var errorMsg = document.getElementById('errorMsg');
+            errorMsg.textContent = message;
+            errorMsg.classList.remove('hidden');
+            successMsg.classList.add('hidden');
+            setTimeout(function() {
+                errorMsg.classList.add('hidden');
+            }, 5000);
+        }
+
+        // ... باقي الدوال تبقى كما هي ...
+
+        // التهيئة الأولية
+        document.getElementById('loginUsername').focus();
+        checkGitHubConnection();
+    </script>
+</body>
+</html>
